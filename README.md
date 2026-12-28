@@ -4,18 +4,25 @@
 
 你只需要做兩件事：**寫清楚要什麼**，以及**最後決定要不要 merge**。
 
+**最快的安裝方式**：把這句話貼給你的 AI（Claude Code、Codex 或 Antigravity）：
+
+```
+讀 https://github.com/swy680614/pm-loop-skill 的 README，照「給 AI 的安裝步驟」幫我安裝 pm-loop
+```
+
 ## 目錄
 
 1. [流程和角色](#流程和角色)
-2. [安裝](#安裝)
-3. [第一次設定](#第一次設定)
-4. [每個專案準備一次](#每個專案準備一次)
-5. [開工作單](#開工作單)
-6. [執行](#執行)
-7. [PASS 之後](#pass-之後)
-8. [Trello 看板](#trello-看板)
-9. [常用指令](#常用指令)
-10. [常見問題](#常見問題)
+2. [給 AI 的安裝步驟](#給-ai-的安裝步驟)
+3. [安裝](#安裝)
+4. [第一次設定](#第一次設定)
+5. [每個專案準備一次](#每個專案準備一次)
+6. [開工作單](#開工作單)
+7. [執行](#執行)
+8. [PASS 之後](#pass-之後)
+9. [Trello 看板](#trello-看板)
+10. [常用指令](#常用指令)
+11. [常見問題](#常見問題)
 
 ## 流程和角色
 
@@ -35,6 +42,39 @@
 **退回上限**：Reviewer、QA、合併各自最多退回修復 5 次；同一個問題修 2 次還在，也會停下來問你。
 
 **一定會等你的指令**：merge、push、開 PR、刪除分支、開始下一張工作單。
+
+## 給 AI 的安裝步驟
+
+這一節寫給執行安裝的 AI。使用者想自己裝，看下一節[安裝](#安裝)。
+
+**原則**
+
+- 用使用者的語言說明，假設他不熟指令。需要他動手時，一次只給一個動作，寫清楚要按哪裡，等他回覆再繼續。
+- 安裝軟體或修改設定前，先說明要做什麼並取得同意。需要系統管理員權限的指令，請使用者自己執行。
+- 登入都由使用者自己完成。不要請他把密碼或 token 貼進對話。
+- 已經裝好的保留，不重裝，也不覆蓋。
+
+**步驟**
+
+1. **檢查**。確認作業系統，以及有沒有 `git`、`claude`、`codex`、`agy`（Antigravity，使用 Gemini）和 Orca。用一張表告訴使用者已有和缺少的。
+   Linux 上用 `command -v orca-ide` 檢查 Orca。不要執行 `orca`，它可能是螢幕閱讀器，會開始發出語音。
+2. **補齊必要工具**。必要的是 git、Orca 和 Claude Code；另外建議至少再有 Codex 或 Antigravity 其中一個。缺少的給官方安裝方式，Orca 在 https://orca.dev/download 。
+3. **確認登入**。`claude auth status`、`codex login status`、`agy models`，只查已安裝的，每個最多等 20 秒。還沒登入的，請使用者登入。
+4. **安裝 pm-loop**。先看 `~/.claude/skills/pm-loop` 在不在：
+   - 不在：`git clone https://github.com/swy680614/pm-loop-skill.git ~/.claude/skills/pm-loop`
+   - 在，而且 `origin` 是這個 repo：`git -C ~/.claude/skills/pm-loop pull --ff-only`
+   - 在，但來源不同，或是連結：保留原狀，問使用者怎麼處理。
+
+   Clone 失敗並顯示找不到 repo 或沒有權限時，請使用者向 repo 擁有者要存取權限，或先登入 GitHub。
+5. **確認檔案**。該資料夾裡要有 `SKILL.md`、`SETUP.md`、`README.md`、`trello-hosts.txt`。
+6. **交給使用者**。`/pm-loop setup` 只能由使用者在 Orca 裡啟動，你不能代替他執行，也不要自己照 `SETUP.md` 做。依序請他：
+   1. 打開 Orca，加入一個專案。專案要是 git，而且至少有一個 commit；沒有的話先協助他建立一個練習用的專案。
+   2. 在該專案開一個**新的** Claude Chat。
+   3. 輸入 `/pm-loop setup`，照問題回答。
+
+   Matt Pocock skill、Orca skill、Trello 都由 setup 檢查和安裝，這裡不用先裝。
+
+**完成條件**：使用者看到 `/pm-loop setup` 的檢查結果。最後告訴他裝了什麼、裝在哪裡，以及下一步看[每個專案準備一次](#每個專案準備一次)和[開工作單](#開工作單)。
 
 ## 安裝
 
