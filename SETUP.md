@@ -8,7 +8,7 @@
 
 ## 1. 檢查
 
-只讀不改，查完用一張表回報「已有／缺少」：
+只讀不改，查完用一張表回報「已有／缺少」。每個指令都設 20 秒上限，互不相關的同時跑；逾時就標「查不到」並繼續，不重試：
 
 | 項目 | 怎麼查 |
 |---|---|
@@ -16,7 +16,7 @@
 | 可用的 agent | `<orca> agent installed --json` |
 | 登入狀態 | Claude：`claude auth status`；Codex：`codex login status`；Antigravity：`agy models` 列得出模型。只回報有沒有登入，不顯示帳號 |
 | Orca skill | 你自己有沒有 `orchestration` 和 `orca-cli` skill |
-| Matt Pocock skill | 你自己有沒有 `to-tickets`；Developer 的工具有沒有 `tdd`；Reviewer 的工具有沒有 `code-review` |
+| Matt Pocock skill | 你自己有沒有 `to-tickets`；Developer 的工具有沒有 `tdd`；Reviewer 的工具有沒有 `code-review`。Claude Code：`claude plugin list`；Codex：看 `~/.codex/config.toml` 有沒有 `mattpocock-skills@`（`codex plugin list` 可能卡住不結束，所以不用）；Antigravity：看 `~/.gemini/config/skills` |
 | Trello（選用） | 你自己有沒有 Trello 工具 |
 | 目前的設定 | `~/.config/pm-loop/roles.json` |
 
