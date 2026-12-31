@@ -1,6 +1,6 @@
 # pm-loop
 
-在 [Orca](https://orca.dev) 裡，讓一組 AI 幫你把一張工作單做完：一個開發、一個審核、一個測試，由 PM 居中派工。有問題會自動退回修復，全部通過後停下來等你決定。
+在 [Orca](https://orca.dev) 或 [herdr](https://herdr.dev) 裡，讓一組 AI 幫你把一張工作單做完：一個開發、一個審核、一個測試，由 PM 居中派工。有問題會自動退回修復，全部通過後停下來等你決定。
 
 你只需要做兩件事：**寫清楚要什麼**，以及**最後決定要不要 merge**。
 
@@ -18,7 +18,7 @@
 4. [第一次設定](#第一次設定)
 5. [每個專案準備一次](#每個專案準備一次)
 6. [開工作單](#開工作單)
-7. [執行](#執行)
+7. [執行](#執行)（[在 herdr 執行](#在-herdr-執行)）
 8. [PASS 之後](#pass-之後)
 9. [Trello 看板](#trello-看板)
 10. [常用指令](#常用指令)
@@ -36,8 +36,10 @@
 |---|---|---|
 | PM | 派工、記錄、回報、merge。就是你開的那個 Chat | 你選的 AI |
 | Developer | 在獨立的分支開發、修復 | Claude |
-| Reviewer | 看程式碼，只讀不改 | Antigravity（Gemini） |
+| Reviewer | 看程式碼，也檢查測試有沒有漏測或放水，只讀不改 | Antigravity（Gemini） |
 | QA | 逐條實際操作驗收條件，附上證據 | Codex |
+
+**唯讀檢查**：Reviewer 和 QA 每次做完，PM 會檢查程式有沒有被動過，有就停下來問你。
 
 **退回上限**：Reviewer、QA、合併各自最多退回修復 5 次；同一個問題修 2 次還在，也會停下來問你。
 
@@ -56,9 +58,9 @@
 
 **步驟**
 
-1. **檢查**。確認作業系統，以及有沒有 `git`、`claude`、`codex`、`agy`（Antigravity，使用 Gemini）和 Orca。用一張表告訴使用者已有和缺少的。
+1. **檢查**。確認作業系統，以及有沒有 `git`、`claude`、`codex`、`agy`（Antigravity，使用 Gemini）、Orca 和 `herdr`。用一張表告訴使用者已有和缺少的。
    Linux 上用 `command -v orca-ide` 檢查 Orca。不要執行 `orca`，它可能是螢幕閱讀器，會開始發出語音。
-2. **補齊必要工具**。必要的是 git、Orca 和 Claude Code；另外建議至少再有 Codex 或 Antigravity 其中一個。缺少的給官方安裝方式，Orca 在 https://orca.dev/download 。
+2. **補齊必要工具**。必要的是 git、Claude Code，以及 Orca 或 herdr 其中一個（已經有一個就不用再裝；都沒有時建議 Orca）；另外建議至少再有 Codex 或 Antigravity 其中一個。缺少的給官方安裝方式，Orca 在 https://orca.dev/download ，herdr 在 https://herdr.dev 。
 3. **確認登入**。`claude auth status`、`codex login status`、`agy models`，只查已安裝的，每個最多等 20 秒。還沒登入的，請使用者登入。
 4. **安裝 pm-loop**。先看 `~/.claude/skills/pm-loop` 在不在：
    - 不在：`git clone https://github.com/swy680614/pm-loop-skill.git ~/.claude/skills/pm-loop`
@@ -66,10 +68,10 @@
    - 在，但來源不同，或是連結：保留原狀，問使用者怎麼處理。
 
    Clone 失敗並顯示找不到 repo 或沒有權限時，請使用者向 repo 擁有者要存取權限，或先登入 GitHub。
-5. **確認檔案**。該資料夾裡要有 `SKILL.md`、`SETUP.md`、`README.md`、`trello-hosts.txt`。
-6. **交給使用者**。`/pm-loop setup` 只能由使用者在 Orca 裡啟動，你不能代替他執行，也不要自己照 `SETUP.md` 做。依序請他：
-   1. 打開 Orca，加入一個專案。專案要是 git，而且至少有一個 commit；沒有的話先協助他建立一個練習用的專案。
-   2. 在該專案開一個**新的** Claude Chat。
+5. **確認檔案**。該資料夾裡要有 `SKILL.md`、`SETUP.md`、`HERDR.md`、`herdr-wait.sh`、`README.md`、`trello-hosts.txt`。
+6. **交給使用者**。`/pm-loop setup` 只能由使用者在 Orca 或 herdr 裡啟動，你不能代替他執行，也不要自己照 `SETUP.md` 做。依序請他：
+   1. 打開 Orca，加入一個專案；用 herdr 時，在專案資料夾執行 `herdr`。專案要是 git，而且至少有一個 commit；沒有的話先協助他建立一個練習用的專案。
+   2. 在該專案開一個**新的** Claude Chat；用 herdr 時，在窗格裡執行 `claude`。
    3. 輸入 `/pm-loop setup`，照問題回答。
 
    Matt Pocock skill、Orca skill、Trello 都由 setup 檢查和安裝，這裡不用先裝。
@@ -80,7 +82,7 @@
 
 需要：
 
-- [Orca](https://orca.dev/download)
+- [Orca](https://orca.dev/download)，或 [herdr](https://herdr.dev)（終端機版）
 - 至少一種 AI 工具，並且已經登入：Claude Code、Codex、Antigravity（Gemini 用這個）。建議兩種以上，讓寫程式的和檢查的不是同一家
 - git
 
@@ -108,7 +110,7 @@ git -C ~/.claude/skills/pm-loop pull
 
 ## 第一次設定
 
-每台電腦做一次。在 Orca 開一個 Chat，輸入：
+每台電腦做一次。在 Orca 開一個 Chat，或在 herdr 的窗格裡打開 `claude`，輸入：
 
 ```
 /pm-loop setup
@@ -294,7 +296,30 @@ git -C ~/.claude/skills/pm-loop pull
 
 執行中不用做任何事。要下指令或問進度，都在 **PM 的 Chat**，不要在 Developer 的 Chat。工作單結束前要用同一個 PM Chat，因為只有它能指揮自己開的 AI。
 
-進度寫在 `.scratch/pm-loop/<工作單>.md`。建議把 `.scratch/pm-loop/` 加進 `.gitignore`。
+進度寫在 `.scratch/pm-loop/<工作單>.md`。建議把 `.scratch/pm-loop/` 加進 `.gitignore`（用 herdr 時必要）。
+
+### 在 herdr 執行
+
+流程和指令完全一樣，PM 會自己認出在哪個環境。適合用終端機、SSH 連到遠端主機，或想關掉視窗讓它繼續跑的時候。
+
+```
+cd <專案資料夾>
+herdr
+```
+
+在 herdr 裡打開 `claude`，再輸入 `/pm-loop 01`。
+
+| | Orca | herdr |
+|---|---|---|
+| Developer、Reviewer、QA 在哪裡 | 側邊欄的 worktree | 側邊欄的新 workspace，三個分頁，並標出 agent 和模型 |
+| Trello 看板 | 在右側打開 | 剛建立時用系統瀏覽器打開，之後看回報附的網址 |
+| 等你決定時 | PM 回報 | PM 回報，加上 herdr 通知 |
+| 離開但繼續跑 | 保持 Orca 開著 | `Ctrl+B` 再按 `Q`，回來時執行 `herdr` |
+
+- 第一次會問 worker 要不要逐一詢問權限，答案存在 `roles.json`。
+- 選 `auto` 時，Antigravity 不會再逐一問要不要信任 PM 開的 worktree。其他情況下 AI 仍可能會問，PM 不會替你按，會停下來告訴你去哪裡按。
+- 不要用 `herdr server stop` 離開，它會結束所有 agent。
+- 同一張工作單請在同一個環境做完。
 
 ## PASS 之後
 
@@ -348,12 +373,13 @@ merge 後，PM 會在主要分支再跑一次完整測試，通過才把工作�
 | `/pm-loop 01 qa=claude` | 這次 QA 改用 Claude |
 | `目前進度？` | 問 PM 做到哪裡 |
 | `merge 工作單 01` | 接受成果 |
+| `放棄工作單 01` | 不做了：記錄原因、封存卡片，再問要不要刪除分支 |
 | `更新看板` | 只補卡片，不開始開發 |
 
 ## 常見問題
 
-**說找不到 Orca，或不在 Orca 的對話裡**
-要在 Orca 裡開 Chat 執行，不能在一般終端機執行。
+**說不在 Orca 或 herdr 的對話裡**
+要在 Orca 裡開 Chat，或在 herdr 的窗格裡執行，不能在一般終端機執行。
 
 **剛裝好的 skill 或 Trello 看不到**
 開一個新的 Chat。已經開著的 Chat 不會載入新安裝的東西。
@@ -379,5 +405,7 @@ Orca 預設讓 AI 不必逐一詢問就能執行指令，獨立的分支也不�
 |---|---|
 | `README.md` | 這份說明 |
 | `SKILL.md` | PM 遵守的流程規則 |
+| `HERDR.md` | 在 herdr 裡派工、等待、收結果的做法 |
+| `herdr-wait.sh` | herdr 用的等待腳本，看到結果檔寫完才算完成 |
 | `SETUP.md` | `/pm-loop setup` 的步驟 |
 | `trello-hosts.txt` | 可以使用 Trello 的 git 主機 |

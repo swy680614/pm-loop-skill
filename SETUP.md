@@ -12,10 +12,11 @@
 
 | 項目 | 怎麼查 |
 |---|---|
-| Orca | `<orca> status`。沒有安裝就給 https://orca.dev/download ，裝好打開後再繼續 |
-| 可用的 agent | `<orca> agent installed --json` |
+| 執行環境 | Orca：`<orca> status`；herdr：`herdr status`。有一個就夠。都沒有就給 https://orca.dev/download 和 https://herdr.dev ，建議 Orca，裝好打開後再繼續 |
+| 可用的 agent | `<orca> agent installed --json`；只有 herdr 時，用 `command -v claude codex agy` |
+| herdr 整合（用 herdr 才查） | `herdr integration status`，看 `claude`、`codex`、`antigravity-cli` |
 | 登入狀態 | Claude：`claude auth status`；Codex：`codex login status`；Antigravity：`agy models` 列得出模型。只回報有沒有登入，不顯示帳號 |
-| Orca skill | 你自己有沒有 `orchestration` 和 `orca-cli` skill |
+| Orca skill（用 Orca 才查） | 你自己有沒有 `orchestration` 和 `orca-cli` skill |
 | Matt Pocock skill | 你自己有沒有 `to-tickets`；Developer 的工具有沒有 `tdd`；Reviewer 的工具有沒有 `code-review`。Claude Code：`claude plugin list`；Codex：看 `~/.codex/config.toml` 有沒有 `mattpocock-skills@`（`codex plugin list` 可能卡住不結束，所以不用）；Antigravity：看 `~/.gemini/config/skills` |
 | Trello（選用） | 你自己有沒有 Trello 工具 |
 | 目前的設定 | `~/.config/pm-loop/roles.json` |
@@ -46,7 +47,7 @@ PM 就是使用者開的這個 Chat，agent 和模型在開 Chat 時選，這裡
 
 先問使用者要全部用預設，還是逐一選。建議用預設，因為會跟著各工具更新。
 
-要選時，用 `<orca> agent models --agent <id>` 列出目前可用的模型，只從這份清單選。清單太長就挑幾個說明。省額度時，優先把 QA 換成較小的模型，Developer 和 Reviewer 保留較強的。
+要選時，用 `<orca> agent models --agent <id>` 列出目前可用的模型，只從這份清單選。只有 herdr 時，Antigravity 用 `agy models`；其他的請使用者在該工具的 `/model` 查看。清單太長就挑幾個說明。省額度時，優先把 QA 換成較小的模型，Developer 和 Reviewer 保留較強的。
 
 完成條件：每個角色都有模型 id，或確定用預設。
 
@@ -54,9 +55,16 @@ PM 就是使用者開的這個 Chat，agent 和模型在開 Chat 時選，這裡
 
 把第 1 步缺少的列成清單，逐項說明用途和指令，使用者同意後才執行。裝到實際會用的工具就好。
 
-**Orca skill**（PM 必要）
+**Orca skill**（用 Orca 時，PM 必要）
 ```
 <orca> skills install --skill orca-cli --skill orchestration
+```
+
+**herdr 整合**（用 herdr 時；只裝角色會用到的）。讓 herdr 正確顯示 agent 的狀態。裝好後 Codex 可能會問要不要信任這個 hook，由使用者確認：
+```
+herdr integration install claude
+herdr integration install codex
+herdr integration install antigravity-cli
 ```
 
 **Matt Pocock skill**（PM、Developer、Reviewer 的工具都要；來源 https://github.com/mattpocock/skills ，MIT）。每個工具只選一種裝法，否則 skill 會重複。
@@ -103,7 +111,7 @@ Antigravity：`agy mcp add trello https://mcp.trello.com/v1`，授權方式依 A
 
 ## 5. 儲存
 
-寫入 `~/.config/pm-loop/roles.json`。這是每台電腦各自的設定。`model`、`effort` 用預設時填 `null`：
+寫入 `~/.config/pm-loop/roles.json`。這是每台電腦各自的設定。`model`、`effort` 用預設時填 `null`。檔案裡原有的其他欄位（例如 `herdr_permission`）保留：
 
 ```json
 {
@@ -115,9 +123,9 @@ Antigravity：`agy mcp add trello https://mcp.trello.com/v1`，授權方式依 A
 
 ## 6. 試跑
 
-問使用者要不要試跑，會用到一點額度。你要在 Orca 的 Chat 裡，而且目前資料夾是 Orca 裡的 git 專案；不符合就略過，說明原因。
+問使用者要不要試跑，會用到一點額度。你要在 Orca 的 Chat 裡，而且目前資料夾是 Orca 裡的 git 專案；或在 herdr 的窗格裡，而且目前資料夾是 git 專案。不符合就略過，說明原因。
 
-載入 `orchestration` skill，照設定替每個角色在目前的 worktree 各開一個 worker，任務是：「只回報 READY 和你有沒有 `<該角色需要的 skill>`，不要讀寫任何檔案。」Developer 需要 `tdd`，Reviewer 需要 `code-review`，QA 不需要。
+Orca 載入 `orchestration` skill，herdr 讀 [HERDR.md](HERDR.md)（在目前的 workspace 開分頁，不建 worktree）。照設定替每個角色在目前的 worktree 各開一個 worker，任務是：「只回報 READY 和你有沒有 `<該角色需要的 skill>`，不要讀寫任何檔案。」herdr 的結果檔除外。Developer 需要 `tdd`，Reviewer 需要 `code-review`，QA 不需要。
 
 完成條件：三個角色都回報 READY，或列出哪個失敗和原因。
 
