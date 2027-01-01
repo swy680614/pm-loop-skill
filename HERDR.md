@@ -21,10 +21,10 @@
 
 ## 開 worker
 
-Developer 開新的 worktree，分支名稱用 `pm/<編號>-<簡短英文>`：
+Developer 開新的 worktree，分支名稱用 `pm/<識別碼>`（識別碼的規則見 SKILL.md「準備」）：
 
 ```bash
-herdr worktree create --cwd "$PWD" --branch <分支> --base <目前分支> --label "<編號>" --no-focus
+herdr worktree create --cwd "$PWD" --branch <分支> --base <目標分支> --label "<識別碼>" --no-focus
 ```
 
 回應的 `workspace.workspace_id`、`root_pane.pane_id`、`worktree.path` 記進紀錄檔。Developer 用這個 pane，並用 `herdr tab rename <root_pane.tab_id> developer` 標出角色；Reviewer 和 QA 在同一個 workspace 各開一個分頁：
@@ -33,7 +33,7 @@ herdr worktree create --cwd "$PWD" --branch <分支> --base <目前分支> --lab
 herdr tab create --workspace <workspace_id> --cwd <worktree 路徑> --label reviewer --no-focus
 ```
 
-啟動 agent，名稱用 `<專案簡稱>-<編號>-dev`、`-rev`、`-qa`（小寫英數和 `-`，最長 32 字）：
+啟動 agent，名稱用 `<專案簡稱>-<識別碼>-dev`、`-rev`、`-qa`（小寫英數和 `-`，英文字母開頭，最長 32 字）。太長時縮短專案簡稱和功能名稱，保留編號，並先用 `herdr agent list` 確認沒有重複。實際名稱寫進紀錄檔，之後都用它：
 
 ```bash
 herdr agent start <名稱> --kind <kind> --pane <pane_id> --timeout 60000 -- <參數>
@@ -70,9 +70,9 @@ herdr pane report-metadata <pane_id> --source pm-loop --display-agent "<kind> <�
 
 ## 派工
 
-1. 把任務全文寫成 `<紀錄>/<編號>-<角色>-<第幾次>.task.md`。第幾次從 1 開始，每派一次加 1，所以結果檔不會重複。任務結尾加上這段：
+1. 把任務全文寫成 `<紀錄>/<識別碼>-<角色>-<第幾次>.task.md`。第幾次從 1 開始，每派一次加 1。同名的任務檔或結果檔已經存在時，繼續加到沒有為止，不覆蓋也不刪除；等待腳本看到舊的結果檔會馬上印出 `DONE`。任務結尾加上這段：
 
-   > 做完後，把完整回報寫到 `<紀錄>/<編號>-<角色>-<第幾次>.result.md`。第一行照規定的格式，最後一行只寫 `PM-LOOP-END`。這個檔案不在你的 worktree，是唯讀規定的唯一例外。無法完成時也要寫，說明原因。
+   > 做完後，把完整回報寫到 `<紀錄>/<識別碼>-<角色>-<第幾次>.result.md`。第一行照規定的格式，最後一行只寫 `PM-LOOP-END`。這個檔案不在你的 worktree，是唯讀規定的唯一例外。無法完成時也要寫，說明原因。
 
    Developer 的第一行是 `DONE <commit>`，無法完成時是 `BLOCKED <原因>`。Reviewer 和 QA 照「判定格式」。
 2. 把任務檔、結果檔路徑寫進紀錄檔，再送出：
