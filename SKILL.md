@@ -19,7 +19,7 @@ argument-hint: "setup，或工作單編號、檔案、issue；可加角色替換
 | Reviewer | `antigravity` | 審核程式碼，唯讀 |
 | QA | `codex` | 實際執行測試，唯讀 |
 
-角色的 agent 和模型依序看：使用者這次的指令（例如 `qa=claude`、`qa=claude:<模型 id>`）、`~/.config/pm-loop/roles.json`、上表的預設。有指定模型時，開 worker 加上 `--model`；有指定 effort 再加 `--effort`（herdr 的參數見 HERDR.md）。
+角色的 agent 和模型依序看：使用者這次的指令（例如 `qa=claude`、`qa=claude:<模型 id>`）、`~/.config/pm-loop/roles.json`、上表的預設。有指定模型時，開 worker 加上 `--model`；有指定 effort 再加 `--effort`（herdr 的參數見 HERDR.md）。Orca 的 `--effort` 一定要和 `--model` 一起用；只指定 effort 沒有模型時，先請使用者選模型，不要默默略過 effort。使用者這次換了 agent 時，不沿用 `roles.json` 裡原本 agent 的模型和 effort。
 
 **停下**：不再派任何工作，告訴使用者原因、目前狀態和建議，等使用者指令。
 

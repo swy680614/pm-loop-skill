@@ -45,6 +45,8 @@ herdr agent start <名稱> --kind <kind> --pane <pane_id> --timeout 60000 -- <�
 | `agy` | `--dangerously-skip-permissions` | `--model <id>` | `--effort <值>` |
 | `codex` | `--dangerously-bypass-approvals-and-sandbox` | `--model <id>` | `-c model_reasoning_effort=<值>` |
 
+`codex` 的 effort 維持用 `-c`：Codex 0.180.0 的 `codex exec` 會提示它已過時、改用 `--effort`，但這裡啟動的互動模式不接受 `--effort`，會直接報錯。等 `codex --effort medium --help` 不再報錯時才改。
+
 `agy` 以完整路徑記錄信任，每個新 worktree 都會再問一次。`herdr_permission` 是 `auto` 時，`agy` 再加這個參數，只對這次啟動生效，不會寫進它的設定檔：
 
 ```bash

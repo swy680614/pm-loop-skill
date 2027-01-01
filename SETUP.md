@@ -49,7 +49,9 @@ PM 就是使用者開的這個 Chat，agent 和模型在開 Chat 時選，這裡
 
 要選時，用 `<orca> agent models --agent <id>` 列出目前可用的模型，只從這份清單選。只有 herdr 時，Antigravity 用 `agy models`；其他的請使用者在該工具的 `/model` 查看。清單太長就挑幾個說明。省額度時，優先把 QA 換成較小的模型，Developer 和 Reviewer 保留較強的。
 
-完成條件：每個角色都有模型 id，或確定用預設。
+要指定 effort 的角色，模型也要寫明，不能是 `null`：Orca 的 `--effort` 必須和 `--model` 一起用。使用者只想改 effort 時，填該工具目前的預設模型，並說明以後預設模型更新時不會自動跟著換。
+
+完成條件：每個角色都有模型 id，或確定用預設；有 effort 的角色都有模型 id。
 
 ## 4. 安裝缺少的項目
 
@@ -111,7 +113,7 @@ Antigravity：`agy mcp add trello https://mcp.trello.com/v1`，授權方式依 A
 
 ## 5. 儲存
 
-寫入 `~/.config/pm-loop/roles.json`。這是每台電腦各自的設定。`model`、`effort` 用預設時填 `null`。檔案裡原有的其他欄位（例如 `herdr_permission`）保留：
+寫入 `~/.config/pm-loop/roles.json`。這是每台電腦各自的設定。`model`、`effort` 用預設時填 `null`；`effort` 有值時，`model` 也要有值。檔案裡原有的其他欄位（例如 `herdr_permission`）保留：
 
 ```json
 {
